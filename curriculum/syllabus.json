@@ -1,0 +1,42 @@
+{
+  "title": "Cloud + AI Security — 90 Day Plan",
+  "months": [
+    { "n": 1, "title": "Foundations + AWS Cloud Security", "goal": "Revise security basics, then get hands-on with AWS IAM, S3, networking and detection.", "external": "flaws.cloud levels 1-6 completed" },
+    { "n": 2, "title": "AWS Security Depth + AI Security Foundations", "goal": "Cloud attack paths and incident response, then how LLM systems work and break.", "external": "Gandalf + PortSwigger LLM labs completed" },
+    { "n": 3, "title": "AI Red Teaming + Capstone", "goal": "Automated AI red teaming tools, then build-attack-defend a vulnerable LLM app.", "external": "3 write-ups published on GitHub" }
+  ],
+  "weeks": [
+    { "w": 1, "month": 1, "title": "Revision Sprint", "saturday": "Auth + crypto integration lab",
+      "days": [
+        { "key": "r1-auth", "topic": "Authentication, Authorization & Auditing", "objectives": ["Tell authentication, authorization and auditing apart", "Explain MFA, sessions and least privilege", "Spot which one fails in a given breach"], "keyConcepts": ["authentication", "authorization", "auditing", "MFA", "least privilege", "session token"] },
+        { "key": "r2-crypto", "topic": "Encryption & Hashing", "objectives": ["Explain symmetric vs asymmetric encryption", "Explain why TLS uses both", "Explain hashing and why passwords are hashed not encrypted"], "keyConcepts": ["symmetric", "asymmetric", "TLS handshake", "hashing", "encryption at rest", "encryption in transit", "key management"] },
+        { "key": "r3-net", "topic": "Networking for Security", "objectives": ["Explain IP, ports, TCP vs UDP and DNS", "Explain what a firewall does", "Read the result of a port scan"], "keyConcepts": ["IP address", "port", "TCP", "UDP", "DNS", "firewall", "NAT"] },
+        { "key": "r4-cloud", "topic": "Cloud Structure & Shared Responsibility", "objectives": ["Explain IaaS, PaaS and SaaS", "Explain regions and availability zones", "Apply the shared responsibility model"], "keyConcepts": ["IaaS", "PaaS", "SaaS", "region", "availability zone", "shared responsibility"] },
+        { "key": "r5-attacks", "topic": "How Attacks Actually Happen", "objectives": ["Name the common attack classes", "Explain the attack kill-chain", "Say where cloud misconfiguration fits"], "keyConcepts": ["phishing", "credential stuffing", "injection", "misconfiguration", "kill chain", "lateral movement"] }
+      ] },
+    { "w": 2, "month": 1, "title": "AWS IAM Deep Dive", "saturday": "Build and break IAM policies",
+      "days": [
+        { "key": "a-iam-1", "topic": "AWS Orientation & Core Services", "objectives": ["Name the core AWS services and what each does"], "keyConcepts": ["EC2", "S3", "VPC", "Lambda", "IAM"] },
+        { "key": "a-iam-2", "topic": "IAM Users, Groups and Roles", "objectives": ["Explain the difference between users, groups and roles"], "keyConcepts": ["IAM user", "IAM role", "group", "access key"] },
+        { "key": "a-iam-3", "topic": "IAM Policy JSON", "objectives": ["Read a policy document and predict allow or deny"], "keyConcepts": ["policy", "statement", "effect", "action", "resource"] },
+        { "key": "a-iam-4", "topic": "Policy Evaluation Logic", "objectives": ["Apply explicit-deny-wins evaluation"], "keyConcepts": ["explicit deny", "implicit deny", "allow"] },
+        { "key": "a-iam-5", "topic": "Least Privilege in Practice", "objectives": ["Tighten an over-permissive policy"], "keyConcepts": ["least privilege", "wildcard", "scoping"] }
+      ] },
+    { "w": 3, "month": 1, "title": "S3, Data & Network Security", "saturday": "flaws.cloud levels 1-3",
+      "days": [
+        { "key": "a-s3-1", "topic": "S3 Buckets and Access", "objectives": ["Explain bucket policies vs ACLs and public access blocks"], "keyConcepts": ["bucket policy", "ACL", "public access block"] },
+        { "key": "a-s3-2", "topic": "Encryption with KMS", "objectives": ["Explain at-rest encryption and KMS keys"], "keyConcepts": ["KMS", "envelope encryption", "key rotation"] },
+        { "key": "a-net-1", "topic": "VPC and Subnets", "objectives": ["Explain public vs private subnets"], "keyConcepts": ["VPC", "subnet", "route table", "internet gateway"] },
+        { "key": "a-net-2", "topic": "Security Groups vs NACLs", "objectives": ["Choose the right network control"], "keyConcepts": ["security group", "NACL", "stateful", "stateless"] },
+        { "key": "a-secrets", "topic": "Secrets & Key Management", "objectives": ["Explain why secrets leak and how to store them"], "keyConcepts": ["Secrets Manager", "hardcoded secret", "rotation"] }
+      ] },
+    { "w": 4, "month": 1, "title": "Detection & Monitoring", "saturday": "flaws2.cloud defender track",
+      "days": [
+        { "key": "a-det-1", "topic": "CloudTrail", "objectives": ["Explain what CloudTrail records"], "keyConcepts": ["CloudTrail", "API call", "audit log"] },
+        { "key": "a-det-2", "topic": "GuardDuty & Config", "objectives": ["Explain threat detection vs configuration tracking"], "keyConcepts": ["GuardDuty", "Config", "finding"] },
+        { "key": "a-det-3", "topic": "CloudWatch & Alarms", "objectives": ["Set up a metric alarm"], "keyConcepts": ["CloudWatch", "metric", "alarm"] },
+        { "key": "a-det-4", "topic": "Security Hub", "objectives": ["Explain finding aggregation"], "keyConcepts": ["Security Hub", "standard", "aggregation"] },
+        { "key": "a-det-5", "topic": "Reading Logs in an Investigation", "objectives": ["Trace an attacker through logs"], "keyConcepts": ["timeline", "source IP", "principal"] }
+      ] }
+  ]
+}

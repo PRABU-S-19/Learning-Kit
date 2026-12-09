@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudVault — Auth Lab (intentionally vulnerable)</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e2740; --line:#2b3550;
+    --text:#e7ecf5; --dim:#9aa7c2; --accent:#5b9dff; --good:#3fd27f;
+    --bad:#ff6b6b; --warn:#ffcf5c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:var(--panel)}
+  header .logo{font-weight:700;font-size:20px;color:var(--accent)}
+  header .tag{font-size:12px;color:var(--warn);border:1px solid var(--warn);padding:2px 8px;border-radius:20px}
+  .wrap{max-width:900px;margin:0 auto;padding:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+  h2{margin:0 0 4px;font-size:17px}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+  input,select{width:100%;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:14px}
+  button{margin-top:14px;padding:10px 16px;background:var(--accent);color:#06101f;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  button.danger{background:var(--bad);color:#2a0000}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:140px}
+  .hidden{display:none}
+  .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--dim)}
+  .pill.admin{color:var(--bad);border-color:var(--bad)}
+  .pill.user{color:var(--good);border-color:var(--good)}
+  pre{background:#0a0e17;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12.5px;color:#cfe0ff}
+  .log{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+  .log .line{padding:3px 0;border-bottom:1px dashed #223}
+  .log .t{color:var(--dim)}
+  .ok{color:var(--good)} .err{color:var(--bad)} .note{color:var(--warn)}
+  .doc{padding:10px 12px;background:var(--panel2);border-radius:8px;margin:8px 0;border-left:3px solid var(--line)}
+  .doc.secret{border-left-color:var(--bad)}
+  .flag{color:var(--good);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">🔐 CloudVault</span>
+  <span class="tag">LAB · INTENTIONALLY VULNERABLE · LOCAL ONLY</span>
+</header>
+
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div class="card" id="loginCard">
+    <h2>Sign in</h2>
+    <div class="sub">This is the <b>authentication</b> gate — "who are you?"</div>
+    <label>Username</label>
+    <input id="u" placeholder="try: alice">
+    <label>Password</label>
+    <input id="p" type="password" placeholder="try: password123">
+    <div class="row">
+      <button onclick="login()">Log in</button>
+      <button class="ghost" onclick="showHint('login')">Need a hint?</button>
+    </div>
+    <div id="loginMsg" class="sub" style="margin-top:12px"></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="card hidden" id="dash">
+    <h2>Welcome, <span id="who"></span> <span id="rolePill"></span></h2>
+    <div class="sub">You are now authenticated. What you can <i>do</i> is <b>authorization</b>.</div>
+
+    <div class="doc">📄 <b>welcome.txt</b> — Everyone can read this. "Hi! You made it in."</div>
+    <div class="doc" id="userDoc">📄 <b>my-notes.txt</b> — Your personal notes (any logged-in user).</div>
+    <div class="doc secret" id="adminDoc">
+      🔒 <b>admin-secrets.txt</b> — <span id="adminContent">ACCESS DENIED (admins only)</span>
+    </div>
+
+    <label>Open a document by name (the app trusts this field):</label>
+    <input id="docName" placeholder="try: admin-secrets.txt">
+    <div class="row">
+      <button onclick="openDoc()">Open document</button>
+      <button class="ghost" onclick="showSession()">Show my session token</button>
+      <button class="danger" onclick="logout()">Log out</button>
+    </div>
+    <div id="docOut" class="sub" style="margin-top:12px"></div>
+  </div>
+
+  <!-- SESSION INSPECTOR -->
+  <div class="card hidden" id="sessCard">
+    <h2>🪪 Your session token (decoded)</h2>
+    <div class="sub">Real sites sign this so it can't be edited. This lab does NOT — that's a deliberate bug. Edit it and click "re-apply".</div>
+    <label>Token contents (JSON)</label>
+    <input id="tokenEdit" class="mono">
+    <div class="row">
+      <button onclick="applyToken()">Re-apply token</button>
+      <button class="ghost" onclick="document.getElementById('sessCard').classList.add('hidden')">Close</button>
+    </div>
+  </div>
+
+  <!-- EVENT LOG -->
+  <div class="card">
+    <h2>📡 Event log <span class="pill">this is your "CloudTrail"</span></h2>
+    <div class="sub">Every security-relevant action is recorded here. In AWS, this is what an investigator reads after a breach.</div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <!-- MISSIONS -->
+  <div class="card">
+    <h2>🎯 Missions — do these in order</h2>
+    <div class="sub">Capture each <span class="flag">FLAG{...}</span> and paste it to Claude. Hints available, but try first.</div>
+    <table>
+      <tr><th>#</th><th>Mission</th><th>Which gate does it attack?</th></tr>
+      <tr><td>1</td><td>Log in as <span class="mono">alice</span>. (Find her password — the app leaks it. Watch the event log when you type.)</td><td>Authentication</td></tr>
+      <tr><td>2</td><td>While logged in as alice (a normal user), read <span class="mono">admin-secrets.txt</span> WITHOUT knowing any admin password.</td><td>Authorization</td></tr>
+      <tr><td>3</td><td>Do mission 2 a <i>second, different way</i> (there are two separate authorization bugs).</td><td>Authorization</td></tr>
+      <tr><td>4</td><td>In one sentence each: explain why mission 1 is an authN failure and missions 2–3 are authZ failures.</td><td>Both</td></tr>
+    </table>
+    <div class="row">
+      <button class="ghost" onclick="showHint('m1')">Hint: Mission 1</button>
+      <button class="ghost" onclick="showHint('m2')">Hint: Mission 2</button>
+      <button class="ghost" onclick="showHint('m3')">Hint: Mission 3</button>
+    </div>
+    <div id="hintOut" class="sub" style="margin-top:12px"></div>
+  </div>
+
+</div>
+
+<script>
+// ---- Fake "backend" (runs in your browser, no real server) ----
+// Deliberately insecure for teaching. Never build a real app like this.
+
+const USERS = {
+  // password stored in PLAINTEXT = bug (should be a hash). Also leaked to the log = bug.
+  alice: { password: "sunshine", role: "user" },
+  admin: { password: "Pa55w0rd-DontGuessMe-9471", role: "admin" }
+};
+
+const SECRET = "FLAG{authz_broken_you_read_admin_data} — Q3 answers key, prod DB password, etc.";
+
+let session = null; // {user, role}
+
+function log(msg, cls=""){
+  const el = document.getElementById('log');
+  const t = new Date().toLocaleTimeString();
+  el.insertAdjacentHTML('afterbegin',
+    `<div class="line"><span class="t">[${t}]</span> <span class="${cls}">${msg}</span></div>`);
+}
+
+function login(){
+  const u = document.getElementById('u').value.trim();
+  const p = document.getElementById('p').value;
+  // BUG: the app logs the attempted username AND password in plaintext.
+  log(`LOGIN attempt user="${u}" password="${p}"`, "note");
+  const acc = USERS[u];
+  if(acc && acc.password === p){
+    session = { user:u, role:acc.role };
+    log(`AUTH SUCCESS — "${u}" authenticated as role=${acc.role}`, "ok");
+    renderDash();
+  } else {
+    // BUG: no lockout, no rate limit — unlimited guesses allowed.
+    log(`AUTH FAIL — bad credentials for "${u}" (no lockout: try again forever)`, "err");
+    document.getElementById('loginMsg').innerHTML =
+      '<span class="err">Wrong username or password.</span>';
+  }
+}
+
+function renderDash(){
+  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('dash').classList.remove('hidden');
+  document.getElementById('who').textContent = session.user;
+  const pill = document.getElementById('rolePill');
+  pill.textContent = session.role;
+  pill.className = 'pill ' + session.role;
+  // The admin doc visibility is decided CLIENT-SIDE by role = bug #1 (hidden, not protected)
+  document.getElementById('adminContent').textContent =
+    session.role === 'admin' ? SECRET : 'ACCESS DENIED (admins only)';
+}
+
+function openDoc(){
+  const name = document.getElementById('docName').value.trim();
+  const out = document.getElementById('docOut');
+  log(`OPEN document="${name}" by user="${session.user}" role="${session.role}"`);
+  if(name === 'welcome.txt'){ out.innerHTML='Hi! You made it in.'; return; }
+  if(name === 'my-notes.txt'){ out.innerHTML='Your personal notes: "buy milk".'; return; }
+  if(name === 'admin-secrets.txt'){
+    // BUG #2: this endpoint NEVER checks the caller's role. Any logged-in user wins.
+    out.innerHTML = '<span class="flag">'+SECRET+'</span>';
+    log(`SECRET SERVED to role="${session.role}" — NO AUTHZ CHECK ON THIS ENDPOINT`, "err");
+    return;
+  }
+  out.innerHTML = '<span class="err">No such document.</span>';
+}
+
+function showSession(){
+  document.getElementById('sessCard').classList.remove('hidden');
+  document.getElementById('tokenEdit').value = JSON.stringify(session);
+}
+function applyToken(){
+  try{
+    const edited = JSON.parse(document.getElementById('tokenEdit').value);
+    session = edited;               // BUG #1 exploited: token is unsigned, we trust edits
+    log(`SESSION REPLACED via client edit → role="${session.role}" (token was not signed!)`, "err");
+    renderDash();
+  }catch(e){ alert('Not valid JSON'); }
+}
+
+function logout(){
+  log(`LOGOUT user="${session ? session.user : '?'}"`);
+  session=null;
+  document.getElementById('dash').classList.add('hidden');
+  document.getElementById('sessCard').classList.add('hidden');
+  document.getElementById('loginCard').classList.remove('hidden');
+  document.getElementById('loginMsg').innerHTML='';
+}
+
+function showHint(which){
+  const hints = {
+    login: 'The app logs every login attempt in the Event log — including the password you type. But to find a VALID password, read Mission 1 hint.',
+    m1: 'You don\'t need to guess. Developers leave clues: try viewing this page\'s source (Ctrl+U) or open DevTools (F12) → look at the USERS object in the script. alice\'s password is sitting in plaintext. (Real-world version: passwords leaked in a database breach or hardcoded in code pushed to GitHub.)',
+    m2: 'You\'re logged in as alice (role=user). Click "Show my session token". The token says your role. It is NOT signed, so the browser trusts whatever you put. Change "user" to "admin", re-apply, and the admin file unlocks. This is Broken Access Control via token tampering.',
+    m3: 'Forget the token. In the "Open a document by name" box, just type admin-secrets.txt and hit Open. That endpoint never checks your role at all — it serves the secret to anyone logged in. This is a missing server-side authorization check (the most common cloud bug: the data was there, the door just had no lock).'
+  };
+  document.getElementById('hintOut').innerHTML = hints[which] || '';
+}
+
+log('CloudVault lab loaded. Begin with Mission 1.', "ok");
+</script>
+</body>
+</html>
