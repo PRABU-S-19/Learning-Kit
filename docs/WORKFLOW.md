@@ -11,7 +11,7 @@ Why this matters: an earlier design keyed the integration lab to actual Saturday
 - Skipping a day costs you nothing but time. Doubling up (two lessons in one sitting) is fine.
 - The streak counts **any day you study**, not weekdays.
 
-> Status: the repo and plan use the day-N model. The dashboard app is being updated to match (its original build was weekday-driven).
+> Status: **done** — both the repo/plan and the live dashboard app now use the day-N model. The integration lab and exam are reached by completion on any day, and the streak counts any day you study.
 
 ## One lesson = 5 steps
 
@@ -20,11 +20,11 @@ Each day's lesson runs the same loop. Don't skip steps.
 1. **Learn** — read the lesson (analogy → technical → real-world → attacker's view).
 2. **Lab** — do the hands-on. Guided steps build up to a `challenge` you complete and (where marked) verify.
 3. **Explain-back** — explain the concept in your own words. This is where misconceptions surface.
-4. **Quiz** — core + stretch questions. **Pass = core ≥ 85%.**
-   - Below 85% → **rework**: the teacher re-teaches the weak spots, then a 5-question retest.
-5. **Notes** — write what you fixed, what still confuses you, and tomorrow's first task. Finishing Notes closes the day.
+4. **Quiz** — core + stretch questions, **self-paced (no countdown)**. **Pass = core ≥ 85%.**
+   - Below 85% → a **rework** (re-teach + 5-question retest) is offered but **optional**: you can skip it and still finish the day. The weekly exam stays timed.
+5. **Notes** — opens **pre-filled** with a short auto-summary of the day (topic, key ideas, the lab, your quiz score); edit it or add your own thought. Finishing Notes closes the day.
 
-Passing a day schedules **spaced-repetition reviews** so earlier concepts come back before you forget them.
+Finishing a lesson **unlocks the next one** even if you didn't pass it — it's marked "Done" (not "Passed"), the mastery map keeps the real score, and the weak topic still comes back in the weekly exam. Passing a day also schedules **spaced-repetition reviews**.
 
 ## A week (block of 7 lesson-units)
 
